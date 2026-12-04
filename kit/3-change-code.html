@@ -1,0 +1,40 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>تغيير الكود</title>
+<style>body{margin:0;background:#0e1116;color:#e8ecf1;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;padding:16px;line-height:1.7}
+.c{width:100%;max-width:400px;background:#171c24;border:1px solid #2c3441;border-radius:16px;padding:20px}
+input,button{width:100%;padding:12px;margin:5px 0;border-radius:10px;border:1px solid #3a4352;background:#0e1116;color:#fff;font:inherit;font-size:16px}
+button{background:#4aa3ff;color:#06121f;font-weight:700;border:0}h2{margin:0 0 8px;font-size:18px}.w{font-size:13px;color:#f5a524}#m{min-height:22px;font-size:14px;color:#ff7a70}#m.ok{color:#3fb97a}</style></head><body><div class="c">
+<h2>تغيير كود صفحة مشفّرة</h2>
+<div class="w">كل شغل التشفير بيحصل في المتصفح بتاعك. مفيش حاجة بتتبعت لأي مكان.</div>
+<p style="font-size:14px;margin:8px 0">1) اختار ملف index.html المشفّر الحالي. 2) اكتب الكود القديم والجديد. 3) هينزل ملف جديد باسم index.html.</p>
+<input id="f" type="file" accept=".html,text/html">
+<input id="o" type="password" autocomplete="off" placeholder="الكود القديم" style="text-align:center">
+<input id="n1" type="password" inputmode="numeric" autocomplete="off" placeholder="الكود الجديد" style="text-align:center">
+<input id="n2" type="password" inputmode="numeric" autocomplete="off" placeholder="الكود الجديد تاني" style="text-align:center">
+<div class="w">كود 4 أرقام سهل يتخمّن لو الملف منشور. 6 أرقام أحسن، والأطول أحسن. (صفحة الـ dial محتاجة 6 أرقام على الأقل.)</div>
+<div id="m"></div><button id="go">اعمل الملف الجديد</button></div>
+<script>
+const d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const RX=new RegExp('const S="([^"]*)",I="([^"]*)",C="([^"]*)"(,N=(\\d+))?');
+async function mk(pw,salt,use){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,[use])}
+const $=i=>document.getElementById(i);
+$('go').onclick=async()=>{const m=$('m');m.className='';m.textContent='';
+ const file=$('f').files[0],o=$('o').value,a=$('n1').value,b=$('n2').value;
+ if(!file){m.textContent='اختار الملف الأول.';return}
+ if(a.length<4||a.length>128){m.textContent='الكود الجديد من 4 إلى 128 حرف أو رقم.';return}
+ if(a!==b){m.textContent='الكودين الجداد مش متطابقين.';return}
+ const src=await file.text(),mt=RX.exec(src);
+ if(!mt){m.textContent='الملف ده مش صفحة مشفّرة من العدّة.';return}
+ const isDial=mt[5]!==undefined;
+ if(isDial&&!/^\d{6,}$/.test(a)){m.textContent='صفحة الـ dial محتاجة 6 أرقام على الأقل.';return}
+ $('go').disabled=true;m.textContent='بيشتغل...';
+ let plain;try{plain=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d(mt[2])},await mk(o,d(mt[1]),'decrypt'),d(mt[3])))}
+ catch(e){m.textContent='الكود القديم غلط.';$('go').disabled=false;return}
+ const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+ const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await mk(a,salt,'encrypt'),new TextEncoder().encode(plain)));
+ const line='const S="'+b64(salt)+'",I="'+b64(iv)+'",C="'+b64(ct)+'"'+(isDial?',N='+a.length:'');
+ const out=src.replace(RX,()=>line);
+ const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([out],{type:'text/html'}));l.download='index.html';document.body.appendChild(l);l.click();l.remove();
+ m.className='ok';m.textContent='الملف الجديد اتنزل باسم index.html. ارفعه مكان القديم.';$('go').disabled=false};
+</script></body></html>

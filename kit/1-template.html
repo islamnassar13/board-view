@@ -1,0 +1,85 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Verify Access</title>
+<style>
+:root{--bg:#e0e5ec;--hi:#ffffff;--lo:#a3b1c6;--tx:#4a5568;--mut:#8a97a8;--ac:#5b7cfa}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--tx);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:20px}
+.card{width:100%;max-width:380px;background:var(--bg);border-radius:32px;padding:34px 28px 24px;text-align:center;box-shadow:16px 16px 32px var(--lo),-16px -16px 32px var(--hi)}
+.lock{width:96px;height:112px;margin:0 auto 22px;position:relative;filter:drop-shadow(8px 10px 10px rgba(163,177,198,.8)) drop-shadow(-6px -6px 8px rgba(255,255,255,.9))}
+.shackle{position:absolute;left:50%;top:0;width:58px;height:62px;margin-left:-29px;border:10px solid #aab6c8;border-bottom:0;border-radius:30px 30px 0 0;background:transparent;box-shadow:inset 2px 2px 3px rgba(255,255,255,.7)}
+.body{position:absolute;left:0;right:0;bottom:0;height:66px;border-radius:20px;background:linear-gradient(145deg,#f1f4f8,#c9d2df);box-shadow:inset 3px 3px 6px rgba(255,255,255,.9),inset -4px -4px 8px rgba(150,165,190,.7)}
+.key{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-12px 0 0 -7px;border-radius:50%;background:var(--ac);box-shadow:0 0 0 4px rgba(91,124,250,.18),inset 1px 1px 3px rgba(0,0,0,.25)}
+.key:after{content:"";position:absolute;left:5px;top:12px;width:4px;height:14px;border-radius:2px;background:var(--ac)}
+h1{font-size:22px;margin:0 0 6px;letter-spacing:.2px;color:#3d4757}
+p.s{margin:0 0 24px;font-size:14px;color:var(--mut)}
+.f{border-radius:16px;background:var(--bg);box-shadow:inset 6px 6px 12px var(--lo),inset -6px -6px 12px var(--hi);padding:4px 16px;margin-bottom:20px}
+.f input{width:100%;border:0;outline:0;background:transparent;font:inherit;font-size:17px;letter-spacing:2px;color:var(--tx);padding:14px 0;text-align:center}
+.f input::placeholder{letter-spacing:0;color:#9aa6b6}
+.f:focus-within{box-shadow:inset 6px 6px 12px var(--lo),inset -6px -6px 12px var(--hi),0 0 0 2px rgba(91,124,250,.35)}
+button{width:100%;border:0;cursor:pointer;border-radius:18px;padding:16px;background:var(--bg);color:var(--ac);font:inherit;font-size:15px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;box-shadow:8px 8px 16px var(--lo),-8px -8px 16px var(--hi);transition:box-shadow .15s,transform .15s}
+button:active{box-shadow:inset 5px 5px 10px var(--lo),inset -5px -5px 10px var(--hi);transform:scale(.99)}
+button[disabled]{opacity:.6}
+#m{min-height:20px;margin-top:14px;font-size:13px;color:#d9534f}
+.ft{margin-top:10px;display:flex;justify-content:center;gap:18px;font-size:12px;color:var(--mut)}
+.lk{width:auto;padding:0;border:0;background:none;box-shadow:none;color:var(--ac);font-size:12px;font-weight:600;letter-spacing:0;text-transform:none}.lk:active{box-shadow:none}
+.shake{animation:sh .4s}
+@keyframes sh{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+</style></head>
+<body><form class="card" id="f" autocomplete="on">
+<div class="lock" aria-hidden="true"><div class="shackle"></div><div class="body"><div class="key"></div></div></div>
+<h1>Verify Your Identity</h1><p class="s">Enter your code to unlock</p>
+<div class="f"><input id="p" type="password" placeholder="Passcode or passphrase" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Passphrase"></div>
+<button id="b" type="submit">Verify Access</button>
+<div id="m" role="alert"></div>
+<div class="ft"><span>Encrypted in your browser</span><span>&middot;</span><button type="button" id="nk" class="lk">123 keypad</button></div>
+</form>
+<script>
+const ORIG='<!doctype html>\n'+document.documentElement.outerHTML;
+const S="__S__",I="__I__",C="__C__",d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const RX=new RegExp('const S="([^"]*)",I="([^"]*)",C="([^"]*)"');
+async function mk(pw,salt,use){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,[use])}
+async function decryptWith(pw){const k=await mk(pw,d(S),'decrypt');return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d(I)},k,d(C)))}
+async function reencrypt(srcText,plain,newPw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+const k=await mk(newPw,salt,'encrypt');const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(plain)));
+const line='const S="'+b64(salt)+'",I="'+b64(iv)+'",C="'+b64(ct)+'"';return srcText.replace(RX,()=>line)}
+function changeUI(plain){
+ const st=(e,s)=>Object.assign(e.style,s);
+ const btn=document.createElement('button');btn.textContent='تغيير الكود';
+ st(btn,{position:'fixed',bottom:'14px',left:'14px',zIndex:99999,padding:'10px 16px',borderRadius:'12px',border:'1px solid #3a4352',background:'#171c24',color:'#e8ecf1',font:'14px system-ui',cursor:'pointer'});
+ document.body.appendChild(btn);
+ btn.onclick=()=>{
+  const ov=document.createElement('div');st(ov,{position:'fixed',inset:'0',zIndex:100000,background:'rgba(8,10,14,.92)',display:'grid',placeItems:'center',padding:'16px',overflow:'auto'});
+  ov.dir='rtl';
+  ov.innerHTML='<div style="width:100%;max-width:380px;background:#171c24;border:1px solid #2c3441;border-radius:16px;padding:20px;color:#e8ecf1;font-family:system-ui;line-height:1.7">'
+  +'<h2 style="margin:0 0 8px;font-size:18px">تغيير الكود</h2>'
+  +'<div style="font-size:13px;color:#f5a524;margin-bottom:12px">تنبيه: كود قصير (4 أرقام أو أقل من 12 حرف) سهل يتخمّن، لأن الملف المشفّر ظاهر لأي حد معاه اللينك. الأأمن باسورد طويل (12 حرف أو أكتر، أو 4 كلمات عشوائية).</div>'
+  +'<input id="nc1" type="password" autocomplete="new-password" placeholder="الكود أو الباسورد الجديد (4 إلى 128)" style="width:100%;padding:12px;margin:4px 0;border-radius:10px;border:1px solid #3a4352;background:#0e1116;color:#fff;font-size:18px;text-align:center;letter-spacing:1px">'
+  +'<input id="nc2" type="password" autocomplete="new-password" placeholder="اكتبه تاني للتأكيد" style="width:100%;padding:12px;margin:4px 0;border-radius:10px;border:1px solid #3a4352;background:#0e1116;color:#fff;font-size:18px;text-align:center;letter-spacing:1px">'
+  +'<div id="ncm" style="min-height:22px;font-size:13px;color:#ff7a70"></div>'
+  +'<button id="ncgo" style="width:100%;padding:12px;margin-top:6px;border-radius:10px;border:0;background:#4aa3ff;color:#06121f;font-weight:700;font-size:15px">اعمل الملف الجديد</button>'
+  +'<button id="ncx" style="width:100%;padding:10px;margin-top:8px;border-radius:10px;border:1px solid #3a4352;background:transparent;color:#e8ecf1;font-size:14px">رجوع</button>'
+  +'<div id="ncs" style="display:none;margin-top:14px;font-size:14px"></div></div>';
+  document.body.appendChild(ov);
+  const q=i=>ov.querySelector('#'+i);
+  q('ncx').onclick=()=>ov.remove();
+  q('ncgo').onclick=async()=>{const a=q('nc1').value,b=q('nc2').value,m=q('ncm');m.textContent='';
+   if(a.length<4||a.length>128){m.textContent='الكود لازم يكون من 4 إلى 128 حرف أو رقم.';return}
+   if(a!==b){m.textContent='الكودين مش متطابقين.';return}
+   q('ncgo').disabled=true;q('ncgo').textContent='بيتشفّر...';
+   try{const out=await reencrypt(ORIG,plain,a);window.__newFile=out;
+    const url=URL.createObjectURL(new Blob([out],{type:'text/html'}));const l=document.createElement('a');l.href=url;l.download='index.html';document.body.appendChild(l);l.click();l.remove();
+    const s=q('ncs');s.style.display='block';
+    s.innerHTML='<b style="color:#3fb97a">الملف الجديد اتنزل باسم index.html</b><ol style="padding-inline-start:20px;margin:8px 0">'
+     +'<li>افتح github.com/islamnassar13/board-view</li><li>اضغط Add file ثم Upload files</li><li>اختار الملف index.html اللي اتنزل</li><li>اضغط Commit changes</li><li>استنى دقيقة وافتح الصفحة تاني. لو لسه القديمة، زوّد ?v=2 في آخر اللينك.</li></ol>'
+     +'<div style="color:#8b96a5;font-size:12px">الكود الجديد بيشتغل بعد الرفع بس. لحد ما ترفع، الكود القديم هو اللي شغال.</div>';
+    q('ncgo').textContent='تم'}catch(e){m.textContent='حصلت مشكلة: '+e.message;q('ncgo').disabled=false;q('ncgo').textContent='اعمل الملف الجديد'}};
+ }}
+const f=document.getElementById('f'),p=document.getElementById('p'),m=document.getElementById('m'),b=document.getElementById('b'),nk=document.getElementById('nk');
+nk.onclick=()=>{const n=p.inputMode==='numeric';p.inputMode=n?'text':'numeric';nk.textContent=n?'123 keypad':'ABC keyboard';p.focus()};
+f.onsubmit=async e=>{e.preventDefault();m.textContent="";b.disabled=true;b.textContent="Verifying...";
+try{const plain=await decryptWith(p.value);document.open();document.write(plain);document.close();changeUI(plain)}
+catch(x){b.disabled=false;b.textContent="Verify Access";m.textContent="Wrong code. Try again.";f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');p.value='';p.focus()}}
+</script></body></html>

@@ -1,0 +1,124 @@
+<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Dial Access</title>
+<style>
+:root{--bg:#0f1115;--ring:#1a1d24;--ring2:#242832;--tx:#d7dbe3;--mut:#7d8594;--or:#ff8a1f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;min-height:100%}
+body{background:radial-gradient(circle at 50% 30%,#171a21,#0b0c10 70%);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:16px}
+.w{width:100%;max-width:360px;text-align:center}
+h1{font-size:20px;margin:0 0 4px;letter-spacing:.3px}
+.s{color:var(--mut);font-size:13px;margin:0 0 14px}
+#dw{width:100%;aspect-ratio:1;touch-action:none;cursor:grab;display:block}
+#dw.wob{animation:wob .6s}
+@keyframes wob{15%{transform:rotate(-9deg)}35%{transform:rotate(8deg)}55%{transform:rotate(-5deg)}75%{transform:rotate(3deg)}}
+.num{font:600 22px system-ui,sans-serif;fill:var(--tx)}
+.num.on{fill:var(--or)}
+#dots{font-size:26px;letter-spacing:6px;fill:var(--tx);font-weight:700}
+#msg{min-height:22px;margin:8px 0 4px;font-size:14px;color:#ff6b5e}
+#msg.ok{color:#4cd08a}
+.row{display:flex;gap:10px;justify-content:center;margin-top:6px}
+.b{background:#1a1d24;border:1px solid #2a2f3a;color:var(--tx);border-radius:12px;padding:10px 18px;font:inherit;font-size:14px}
+.b:active{background:#242832}
+.ft{margin-top:16px;font-size:12px;color:var(--mut)}
+#badge{display:none}
+.ok #badge{display:block}
+</style></head><body><div class="w">
+<h1>Turn the dial</h1><p class="s">Tap or drag the digits. __N__ digits to unlock.</p>
+<svg id="dw" viewBox="0 0 320 320" aria-label="Code dial">
+ <defs><radialGradient id="g" cx="50%" cy="40%"><stop offset="0" stop-color="#2a2e39"/><stop offset="1" stop-color="#14161c"/></radialGradient></defs>
+ <circle cx="160" cy="160" r="150" fill="url(#g)" stroke="#2c313d" stroke-width="2"/>
+ <circle cx="160" cy="160" r="92" fill="#0f1115" stroke="#2c313d" stroke-width="2"/>
+ <g id="ring"></g>
+ <g id="mid"><text id="dots" x="160" y="170" text-anchor="middle"></text></g>
+ <g id="badge"><circle cx="160" cy="160" r="60" fill="#4cd08a"/><path d="M135 162l17 17 33-37" fill="none" stroke="#0f1115" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></g>
+ <path id="ptr" d="M160 4 L148 30 L172 30 Z" fill="#ff8a1f"/>
+</svg>
+<div id="msg" role="status"></div>
+<div class="row"><button class="b" id="bk" type="button">&#9003; Delete</button></div>
+<div class="ft">__FOOT__</div>
+</div>
+<script>
+const S="__S__",I="__I__",C="__C__",N=__N__;
+const ORIG='<!doctype html>\n'+document.documentElement.outerHTML;
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const RX=new RegExp('const S="([^"]*)",I="([^"]*)",C="([^"]*)",N=\\d+');
+async function mk(pw,salt,use){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,[use])}
+async function reencrypt(srcText,plain,newPw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+const k=await mk(newPw,salt,'encrypt');const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(plain)));
+const line='const S="'+b64(salt)+'",I="'+b64(iv)+'",C="'+b64(ct)+'",N='+newPw.length;return srcText.replace(RX,()=>line)}
+function changeUI(plain){
+ const st=(e,s)=>Object.assign(e.style,s);
+ const btn=document.createElement('button');btn.textContent='تغيير الكود';
+ st(btn,{position:'fixed',bottom:'14px',left:'14px',zIndex:99999,padding:'10px 16px',borderRadius:'12px',border:'1px solid #3a4352',background:'#171c24',color:'#e8ecf1',font:'14px system-ui',cursor:'pointer'});
+ document.body.appendChild(btn);
+ btn.onclick=()=>{
+  const ov=document.createElement('div');st(ov,{position:'fixed',inset:'0',zIndex:100000,background:'rgba(8,10,14,.92)',display:'grid',placeItems:'center',padding:'16px',overflow:'auto'});
+  ov.dir='rtl';
+  ov.innerHTML='<div style="width:100%;max-width:380px;background:#171c24;border:1px solid #2c3441;border-radius:16px;padding:20px;color:#e8ecf1;font-family:system-ui;line-height:1.7">'
+  +'<h2 style="margin:0 0 8px;font-size:18px">تغيير الكود</h2>'
+  +'<div style="font-size:13px;color:#f5a524;margin-bottom:12px">تنبيه: الـ dial أرقام بس، فكل ما زاد الطول كان أأمن (8 أرقام أحسن من 6)، لأن الملف المشفّر ظاهر لأي حد معاه اللينك. لو عايز باسورد طويل بحروف استخدم صفحة الباسورد.</div>'
+  +'<input id="nc1" type="password" inputmode="numeric" autocomplete="new-password" placeholder="الكود الجديد (6 إلى 12 رقم)" style="width:100%;padding:12px;margin:4px 0;border-radius:10px;border:1px solid #3a4352;background:#0e1116;color:#fff;font-size:18px;text-align:center;letter-spacing:1px">'
+  +'<input id="nc2" type="password" autocomplete="new-password" placeholder="اكتبه تاني للتأكيد" style="width:100%;padding:12px;margin:4px 0;border-radius:10px;border:1px solid #3a4352;background:#0e1116;color:#fff;font-size:18px;text-align:center;letter-spacing:1px">'
+  +'<div id="ncm" style="min-height:22px;font-size:13px;color:#ff7a70"></div>'
+  +'<button id="ncgo" style="width:100%;padding:12px;margin-top:6px;border-radius:10px;border:0;background:#4aa3ff;color:#06121f;font-weight:700;font-size:15px">اعمل الملف الجديد</button>'
+  +'<button id="ncx" style="width:100%;padding:10px;margin-top:8px;border-radius:10px;border:1px solid #3a4352;background:transparent;color:#e8ecf1;font-size:14px">رجوع</button>'
+  +'<div id="ncs" style="display:none;margin-top:14px;font-size:14px"></div></div>';
+  document.body.appendChild(ov);
+  const q=i=>ov.querySelector('#'+i);
+  q('ncx').onclick=()=>ov.remove();
+  q('ncgo').onclick=async()=>{const a=q('nc1').value,b=q('nc2').value,m=q('ncm');m.textContent='';
+   if(!/^\d{6,12}$/.test(a)){m.textContent='الـ dial محتاج أرقام بس، من 6 إلى 12 رقم.';return}
+   if(a!==b){m.textContent='الكودين مش متطابقين.';return}
+   q('ncgo').disabled=true;q('ncgo').textContent='بيتشفّر...';
+   try{const out=await reencrypt(ORIG,plain,a);window.__newFile=out;
+    const url=URL.createObjectURL(new Blob([out],{type:'text/html'}));const l=document.createElement('a');l.href=url;l.download='index.html';document.body.appendChild(l);l.click();l.remove();
+    const s=q('ncs');s.style.display='block';
+    s.innerHTML='<b style="color:#3fb97a">الملف الجديد اتنزل باسم index.html</b><ol style="padding-inline-start:20px;margin:8px 0">'
+     +'<li>افتح github.com/islamnassar13/board-view</li><li>اضغط Add file ثم Upload files</li><li>اختار الملف index.html اللي اتنزل</li><li>اضغط Commit changes</li><li>استنى دقيقة وافتح الصفحة تاني. لو لسه القديمة، زوّد ?v=2 في آخر اللينك.</li></ol>'
+     +'<div style="color:#8b96a5;font-size:12px">الكود الجديد بيشتغل بعد الرفع بس. لحد ما ترفع، الكود القديم هو اللي شغال.</div>';
+    q('ncgo').textContent='تم'}catch(e){m.textContent='حصلت مشكلة: '+e.message;q('ncgo').disabled=false;q('ncgo').textContent='اعمل الملف الجديد'}};
+ }}
+
+const d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function unlock(code){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveKey']);
+const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:d(S),iterations:600000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d(I)},k,d(C)));}
+const NS="http://www.w3.org/2000/svg",$=id=>document.getElementById(id);
+const ring=$('ring'),svg=$('dw'),dots=$('dots'),msg=$('msg');
+let rot=0,code="",busy=false;
+const R=121,txt=[];
+for(let k=0;k<10;k++){const t=document.createElementNS(NS,'text');t.setAttribute('class','num');t.setAttribute('text-anchor','middle');t.setAttribute('dominant-baseline','central');t.textContent=k;t.dataset.k=k;ring.appendChild(t);txt.push(t)}
+function draw(){const sel=((Math.round(-rot/36)%10)+10)%10;
+ txt.forEach((t,k)=>{const a=(k*36+rot)*Math.PI/180;const x=160+R*Math.sin(a),y=160-R*Math.cos(a);
+  t.setAttribute('x',x);t.setAttribute('y',y);t.setAttribute('class','num'+(k===sel?' on':''))});
+ dots.textContent=(code+"\u2013".repeat(N)).slice(0,N).split('').map((c,i)=>i<code.length?'\u25CF':'\u2013').join(' ');}
+function animTo(target,ms,cb){const s=rot,t0=performance.now();(function f(n){const p=Math.min(1,(n-t0)/ms),e=1-Math.pow(1-p,3);rot=s+(target-s)*e;draw();p<1?requestAnimationFrame(f):cb&&cb()})(t0)}
+function selNow(){return((Math.round(-rot/36)%10)+10)%10}
+function snapTarget(k){let base=-k*36;const n=Math.round((rot-base)/360);return base+n*360}
+function enter(k){if(busy)return;animTo(snapTarget(k),140,()=>{code+=k;msg.textContent="";draw();if(code.length===N)verify()})}
+async function verify(){busy=true;msg.textContent="Checking...";const c=code;
+ try{const html=await unlock(c);msg.className="ok";msg.textContent="Access granted";svg.classList.add('okd');
+  document.getElementById('ring').style.display='none';document.getElementById('mid').style.display='none';
+  const sp=document.getElementById('badge');sp.style.display='block';sp.style.transformOrigin='160px 160px';
+  const t0=performance.now();(function f(n){const p=Math.min(1,(n-t0)/900),e=1-Math.pow(1-p,3);sp.style.transform='rotate('+(e*720)+'deg) scale('+(0.3+0.7*e)+')';
+   p<1?requestAnimationFrame(f):setTimeout(()=>{document.open();document.write(html);document.close();changeUI(html)},500)})(t0);
+ }catch(e){msg.className="";msg.textContent="Wrong code";svg.classList.remove('wob');void svg.getBoundingClientRect();svg.classList.add('wob');
+  setTimeout(()=>{code="";busy=false;msg.textContent="";animTo(0,300,null)},650)}}
+// pointer: tap a digit, or drag the ring and release to enter the digit at the pointer
+let drag=null;
+function ang(e){const r=svg.getBoundingClientRect();return Math.atan2(e.clientX-(r.left+r.width/2),-(e.clientY-(r.top+r.height/2)))*180/Math.PI}
+svg.addEventListener('pointerdown',e=>{if(busy)return;svg.setPointerCapture(e.pointerId);drag={a:ang(e),r:rot,x:e.clientX,y:e.clientY,moved:false,t:e.target}});
+svg.addEventListener('pointermove',e=>{if(!drag)return;if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8)drag.moved=true;if(drag.moved){rot=drag.r+(ang(e)-drag.a);draw()}});
+svg.addEventListener('pointerup',e=>{if(!drag)return;const g=drag;drag=null;
+ if(g.moved)enter(selNow());else if(g.t&&g.t.dataset&&g.t.dataset.k!==undefined)enter(+g.t.dataset.k)});
+svg.addEventListener('pointercancel',()=>{drag=null});
+$('bk').onclick=()=>{if(!busy&&code){code=code.slice(0,-1);draw()}};
+document.addEventListener('keydown',e=>{if(busy)return;
+ if(/^[0-9]$/.test(e.key)){enter(+e.key)}
+ else if(e.key==='ArrowRight'||e.key==='ArrowUp'){animTo(snapTarget((selNow()+1)%10),120)}
+ else if(e.key==='ArrowLeft'||e.key==='ArrowDown'){animTo(snapTarget((selNow()+9)%10),120)}
+ else if(e.key==='Enter'||e.key===' '){e.preventDefault();enter(selNow())}
+ else if(e.key==='Backspace'){code=code.slice(0,-1);draw()}});
+draw();
+</script></body></html>
