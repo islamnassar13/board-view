@@ -1,0 +1,165 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#05070c"><title>شاشة دخول — المنارة</title>
+<style>
+:root{--horizon:52vh;--accent:#ffd11a;--accent-ink:#101216;--card:rgba(16,20,28,.86);--line:rgba(255,255,255,.14);--tx:#f4f6fa;--mut:#98a1b0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:16px 16px 22px;
+background:radial-gradient(1100px 620px at 14% -8%,#122542 0%,rgba(5,8,13,0) 62%),
+radial-gradient(800px 520px at 92% 112%,#0b1a2b 0%,rgba(5,8,13,0) 58%),
+linear-gradient(#03050a,#060a11 46%,#03050a);
+color:var(--tx);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;overflow-x:hidden;position:relative}
+.skyglow{position:fixed;left:0;right:0;top:0;height:var(--horizon);z-index:0;pointer-events:none;background:radial-gradient(620px 330px at 18% 62%,rgba(30,56,94,.55),transparent 70%),radial-gradient(520px 300px at 86% 12%,rgba(18,34,60,.5),transparent 70%)}
+.stars{position:fixed;inset:0;pointer-events:none;opacity:.55;z-index:0;background-image:
+radial-gradient(1.6px 1.6px at 12% 16%,#fff,transparent 60%),
+radial-gradient(1.4px 1.4px at 28% 8%,#dfe9ff,transparent 60%),
+radial-gradient(1.8px 1.8px at 46% 22%,#fff,transparent 60%),
+radial-gradient(1.3px 1.3px at 63% 12%,#cfe0ff,transparent 60%),
+radial-gradient(1.7px 1.7px at 78% 26%,#fff,transparent 60%),
+radial-gradient(1.4px 1.4px at 88% 9%,#e8f0ff,transparent 60%),
+radial-gradient(1.5px 1.5px at 36% 34%,#fff,transparent 60%),
+radial-gradient(1.2px 1.2px at 6% 40%,#dbe6ff,transparent 60%),
+radial-gradient(1.6px 1.6px at 70% 40%,#fff,transparent 60%),
+radial-gradient(1.3px 1.3px at 94% 44%,#e6eeff,transparent 60%);
+animation:tw 7s ease-in-out infinite alternate}
+@keyframes tw{from{opacity:.32}to{opacity:.72}}
+.sea{position:fixed;left:0;right:0;top:var(--horizon);bottom:0;z-index:0;pointer-events:none;
+background:linear-gradient(180deg,rgba(10,24,40,.55),rgba(5,10,18,.92) 42%,#02040a)}
+.hz{position:fixed;left:0;right:0;top:calc(var(--horizon) - 1px);height:2px;z-index:1;pointer-events:none;
+background:linear-gradient(90deg,rgba(255,214,140,0),rgba(255,206,120,.32) 16%,rgba(255,206,120,.06) 58%,transparent);filter:blur(1px)}
+.refl{position:fixed;left:5%;top:var(--horizon);width:130px;height:15vh;z-index:0;pointer-events:none;
+background:linear-gradient(180deg,rgba(255,200,110,.18),rgba(255,200,110,0));filter:blur(7px);animation:shim 5s ease-in-out infinite alternate}
+@keyframes shim{from{opacity:.5}to{opacity:.95}}
+.vig{position:fixed;inset:0;z-index:2;pointer-events:none;background:radial-gradient(120% 80% at 50% 38%,transparent 42%,rgba(0,0,0,.55) 100%)}
+.lh{position:fixed;left:6%;bottom:calc(100% - var(--horizon));width:100px;height:36vh;min-height:176px;max-height:320px;z-index:1;pointer-events:none}
+.lh .rock{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);width:104px;height:16px;border-radius:8px;background:linear-gradient(#171d26,#05070b)}
+.lh .tower{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:60px;height:78%;
+background:repeating-linear-gradient(180deg,#0d1016 0 13%,#e6ecf5 13% 26%);
+clip-path:polygon(30% 0,70% 0,88% 100%,12% 100%)}
+.lh .shade{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:60px;height:78%;
+background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,0) 45%,rgba(255,220,150,.18));
+clip-path:polygon(30% 0,70% 0,88% 100%,12% 100%)}
+.lh .gal{position:absolute;left:50%;bottom:78%;transform:translateX(-50%);width:56px;height:9px;border-radius:3px;background:linear-gradient(#232a34,#0a0d12)}
+.lh .lamp{position:absolute;left:50%;bottom:calc(78% + 8px);transform:translateX(-50%);width:28px;height:21px;border-radius:3px;
+background:radial-gradient(circle at 50% 50%,#fff8dc,#ffd469 58%,#8a5f14);
+box-shadow:0 0 16px 5px rgba(255,206,94,.55),0 0 66px 24px rgba(255,180,60,.26);animation:lampPulse 3.6s ease-in-out infinite}
+@keyframes lampPulse{0%,100%{opacity:.92}50%{opacity:1}}
+.lh .roof{position:absolute;left:50%;bottom:calc(78% + 28px);transform:translateX(-50%);width:36px;height:13px;border-radius:18px 18px 2px 2px;background:linear-gradient(#2b333e,#10151c)}
+.beam{position:absolute;left:50%;bottom:calc(78% + 18px);transform-origin:0 50%;pointer-events:none;mix-blend-mode:screen;
+-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 44%,#000 56%,transparent 100%);
+mask-image:linear-gradient(180deg,transparent 0%,#000 44%,#000 56%,transparent 100%);
+animation:sweep 9s cubic-bezier(.45,0,.55,1) infinite alternate}
+.beam.c{width:min(125vw,860px);height:150px;
+background:linear-gradient(90deg,rgba(255,242,205,.80) 0%,rgba(255,218,146,.34) 22%,rgba(255,202,118,.10) 60%,rgba(255,198,112,0) 100%);
+filter:blur(7px)}
+.beam.w{width:min(135vw,960px);height:300px;
+background:linear-gradient(90deg,rgba(255,208,134,.26) 0%,rgba(255,196,112,.07) 45%,rgba(255,196,110,0) 90%);
+filter:blur(20px)}
+@keyframes sweep{0%{transform:rotate(-22deg);opacity:.65}50%{opacity:1}100%{transform:rotate(13deg);opacity:.65}}
+.halo{position:absolute;left:50%;bottom:calc(78% + 18px);width:260px;height:260px;transform:translate(-50%,50%);mix-blend-mode:screen;
+background:radial-gradient(circle,rgba(255,208,120,.32) 0%,rgba(255,195,100,.10) 38%,rgba(255,190,100,0) 68%);filter:blur(6px)}
+.card{position:relative;z-index:3;width:100%;max-width:400px;margin-top:auto;padding:32px 26px 24px;border-radius:18px;
+background:var(--card);border:1px solid var(--line);
+box-shadow:0 24px 60px rgba(0,0,0,.55);
+backdrop-filter:blur(14px) saturate(120%);-webkit-backdrop-filter:blur(14px) saturate(120%);
+opacity:0;animation:cardIn .95s cubic-bezier(.22,.68,.26,1) .3s forwards}
+@keyframes cardIn{0%{opacity:0;transform:translateY(30px) scale(.965);filter:blur(14px)}55%{opacity:1}100%{opacity:1;transform:none;filter:blur(0)}}
+.eyebrow{font-size:10.5px;letter-spacing:.22em;color:rgba(255,209,26,.85);margin:0 2px 8px}
+h1{font-size:28px;line-height:1.28;margin:0 0 6px;font-weight:700;letter-spacing:-.4px;color:var(--tx)}
+p.s{margin:0 0 26px;font-size:14px;color:var(--mut)}
+.lb{display:block;font-size:13px;color:var(--mut);margin:0 2px 8px}
+.field{display:flex;align-items:center;gap:6px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid var(--line);
+padding-inline:14px 6px;transition:border-color .15s,box-shadow .15s}
+.field:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,209,26,.18)}
+.field input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--tx);font:inherit;font-size:16px;padding:13px 0;letter-spacing:1px}
+.field input::placeholder{color:#6c7482;letter-spacing:0;font-size:14px}
+.eye{border:0;background:transparent;color:var(--mut);font:inherit;font-size:12px;padding:8px 6px;cursor:pointer;white-space:nowrap}
+.go{width:100%;margin-top:18px;border:0;cursor:pointer;border-radius:10px;padding:14px;font:inherit;font-size:15px;font-weight:600;color:var(--accent-ink);
+background:var(--accent);box-shadow:0 6px 16px rgba(255,209,26,.10);transition:transform .08s,filter .15s}
+.go:hover{filter:brightness(1.06)}
+.go:active{transform:translateY(1px)}
+.go[disabled]{opacity:.72}
+#m{min-height:18px;margin-top:10px;font-size:12.5px;color:#ff9b90}
+.demo{position:relative;z-index:3;margin:14px 0 2px;font-size:12px;color:#7d8798;text-align:center;letter-spacing:.2px}
+.demo b{color:#c9c1a4;font-weight:600}
+.ft{margin-top:12px;display:flex;justify-content:center;align-items:center;gap:10px;font-size:12px;color:var(--mut)}
+.lk{border:0;background:none;color:var(--accent);font:inherit;font-size:12px;cursor:pointer;padding:0}
+.shake{animation:sh .42s}
+@keyframes sh{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+@media (max-width:420px){.card{padding:28px 22px 22px}h1{font-size:24px}}
+@media (min-width:620px){.card{max-width:400px;margin-top:0;margin-bottom:6vh}.lh{left:12%}}
+@media (prefers-reduced-motion:reduce){.card{animation:none;opacity:1}.beam,.lamp,.stars,.refl{animation:none}}
+</style></head>
+<body>
+<div class="skyglow" aria-hidden="true"></div>
+<div class="stars" aria-hidden="true"></div>
+<div class="sea" aria-hidden="true"></div>
+<div class="hz" aria-hidden="true"></div>
+<div class="refl" aria-hidden="true"></div>
+<div class="lh" aria-hidden="true">
+<div class="halo"></div><div class="beam w"></div><div class="beam c"></div>
+<div class="roof"></div><div class="lamp"></div><div class="gal"></div>
+<div class="tower"></div><div class="shade"></div><div class="rock"></div>
+</div>
+<div class="vig" aria-hidden="true"></div>
+<form class="card" id="f" autocomplete="on">
+<div class="eyebrow">دخول الأعضاء</div>
+<h1>أهلاً بيك تاني</h1>
+<p class="s">اكتب الكود عشان تفتح اللوحة.</p>
+<label class="lb" for="p">الكود أو الباسورد</label>
+<div class="field"><input id="p" type="password" placeholder="اكتب الكود هنا" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="الكود أو الباسورد"><button type="button" id="eye" class="eye" aria-label="إظهار الكود">إظهار</button></div>
+<button id="b" type="submit" class="go">افتح اللوحة</button>
+<div id="m" role="alert"></div>
+<div class="ft"><span>متشفّر في المتصفح</span><span>&middot;</span><button type="button" id="nk" class="lk">لوحة أرقام</button></div>
+</form>
+<div class="demo">نسخة تجريبية · الباسورد <b>lighthouse2026</b></div>
+<script>
+const ORIG='<!doctype html>\n'+document.documentElement.outerHTML;
+const S="__S__",I="__I__",C="__C__",d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const RX=new RegExp('const S="([^"]*)",I="([^"]*)",C="([^"]*)"');
+async function mk(pw,salt,use){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,[use])}
+async function decryptWith(pw){const k=await mk(pw,d(S),'decrypt');return new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d(I)},k,d(C)))}
+async function reencrypt(srcText,plain,newPw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+const k=await mk(newPw,salt,'encrypt');const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(plain)));
+const line='const S="'+b64(salt)+'",I="'+b64(iv)+'",C="'+b64(ct)+'"';return srcText.replace(RX,()=>line)}
+function changeUI(plain){
+ const st=(e,s)=>Object.assign(e.style,s);
+ const btn=document.createElement('button');btn.textContent='تغيير الكود';
+ st(btn,{position:'fixed',bottom:'14px',left:'14px',zIndex:99999,padding:'10px 16px',borderRadius:'12px',border:'1px solid #3a4352',background:'#171c24',color:'#e8ecf1',font:'14px system-ui',cursor:'pointer'});
+ document.body.appendChild(btn);
+ btn.onclick=()=>{
+  const ov=document.createElement('div');st(ov,{position:'fixed',inset:'0',zIndex:100000,background:'rgba(8,10,14,.92)',display:'grid',placeItems:'center',padding:'16px',overflow:'auto'});
+  ov.dir='rtl';
+  ov.innerHTML='<div style="width:100%;max-width:380px;background:#171c24;border:1px solid #2c3441;border-radius:16px;padding:20px;color:#e8ecf1;font-family:system-ui;line-height:1.7">'
+  +'<h2 style="margin:0 0 8px;font-size:18px">تغيير الكود</h2>'
+  +'<div style="font-size:13px;color:#f5a524;margin-bottom:12px">تنبيه: كود قصير (4 أرقام أو أقل من 12 حرف) سهل يتخمّن، لأن الملف المشفّر ظاهر لأي حد معاه اللينك. الأأمن باسورد طويل (12 حرف أو أكتر، أو 4 كلمات عشوائية).</div>'
+  +'<input id="nc1" type="password" autocomplete="new-password" placeholder="الكود أو الباسورد الجديد (4 إلى 128)" style="width:100%;padding:12px;margin:4px 0;border-radius:10px;border:1px solid #3a4352;background:#0e1116;color:#fff;font-size:18px;text-align:center;letter-spacing:1px">'
+  +'<input id="nc2" type="password" autocomplete="new-password" placeholder="اكتبه تاني للتأكيد" style="width:100%;padding:12px;margin:4px 0;border-radius:10px;border:1px solid #3a4352;background:#0e1116;color:#fff;font-size:18px;text-align:center;letter-spacing:1px">'
+  +'<div id="ncm" style="min-height:22px;font-size:13px;color:#ff7a70"></div>'
+  +'<button id="ncgo" style="width:100%;padding:12px;margin-top:6px;border-radius:10px;border:0;background:#4aa3ff;color:#06121f;font-weight:700;font-size:15px">اعمل الملف الجديد</button>'
+  +'<button id="ncx" style="width:100%;padding:10px;margin-top:8px;border-radius:10px;border:1px solid #3a4352;background:transparent;color:#e8ecf1;font-size:14px">رجوع</button>'
+  +'<div id="ncs" style="display:none;margin-top:14px;font-size:14px"></div></div>';
+  document.body.appendChild(ov);
+  const q=i=>ov.querySelector('#'+i);
+  q('ncx').onclick=()=>ov.remove();
+  q('ncgo').onclick=async()=>{const a=q('nc1').value,b=q('nc2').value,m=q('ncm');m.textContent='';
+   if(a.length<4||a.length>128){m.textContent='الكود لازم يكون من 4 إلى 128 حرف أو رقم.';return}
+   if(a!==b){m.textContent='الكودين مش متطابقين.';return}
+   q('ncgo').disabled=true;q('ncgo').textContent='بيتشفّر...';
+   try{const out=await reencrypt(ORIG,plain,a);window.__newFile=out;
+    const url=URL.createObjectURL(new Blob([out],{type:'text/html'}));const l=document.createElement('a');l.href=url;l.download='index.html';document.body.appendChild(l);l.click();l.remove();
+    const s=q('ncs');s.style.display='block';
+    s.innerHTML='<b style="color:#3fb97a">الملف الجديد اتنزل باسم index.html</b><ol style="padding-inline-start:20px;margin:8px 0">'
+     +'<li>افتح github.com/islamnassar13/board-view</li><li>اضغط Add file ثم Upload files</li><li>اختار الملف index.html اللي اتنزل</li><li>اضغط Commit changes</li><li>استنى دقيقة وافتح الصفحة تاني. لو لسه القديمة، زوّد ?v=2 في آخر اللينك.</li></ol>'
+     +'<div style="color:#8b96a5;font-size:12px">الكود الجديد بيشتغل بعد الرفع بس. لحد ما ترفع، الكود القديم هو اللي شغال.</div>';
+    q('ncgo').textContent='تم'}catch(e){m.textContent='حصلت مشكلة: '+e.message;q('ncgo').disabled=false;q('ncgo').textContent='اعمل الملف الجديد'}};
+ }}
+const f=document.getElementById('f'),p=document.getElementById('p'),m=document.getElementById('m'),b=document.getElementById('b'),nk=document.getElementById('nk'),eye=document.getElementById('eye');
+eye.onclick=()=>{const hid=p.type==='password';p.type=hid?'text':'password';eye.textContent=hid?'إخفاء':'إظهار';eye.setAttribute('aria-label',hid?'إخفاء الكود':'إظهار الكود');p.focus()};
+nk.onclick=()=>{const n=p.inputMode==='numeric';p.inputMode=n?'text':'numeric';nk.textContent=n?'كيبورد عادي':'لوحة أرقام';p.focus()};
+f.onsubmit=async e=>{e.preventDefault();m.textContent="";b.disabled=true;b.textContent="بيفتح...";
+try{const plain=await decryptWith(p.value);document.open();document.write(plain);document.close();changeUI(plain)}
+catch(x){b.disabled=false;b.textContent="افتح اللوحة";m.textContent="الكود غلط. جرّب تاني.";f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');p.value='';p.focus()}}
+</script></body></html>
